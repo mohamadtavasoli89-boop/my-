@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahebeh | Study Universe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;font-family:Vazirmatn,sans-serif;color:white;background:radial-gradient(ellipse at 75% 5%,#65318b,transparent 35%),radial-gradient(ellipse at 5% 90%,#49226c,transparent 35%),linear-gradient(135deg,#100b2c,#21113e);min-height:100vh}
+.app{max-width:1450px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.logo{font-size:30px;font-weight:800;color:#e3baff}
+.subtitle{color:#c7b5e7;font-size:12px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px}
+.card{background:#ffffff0d;border:1px solid #d5aaff35;backdrop-filter:blur(16px);border-radius:23px;padding:20px;box-shadow:0 12px 35px #08001955}
+h2{font-size:16px;margin:0 0 16px}
+.timer{text-align:center;grid-row:span 2}
+.ring{width:260px;height:260px;margin:20px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#21123e 62%,transparent 63%),conic-gradient(#ff91d8 0 70%,#ffffff18 70%);box-shadow:0 0 35px #bd73ff66}
+.clock{font-size:48px;font-weight:800;direction:ltr}
+button,select,input{font-family:inherit}
+button{border:0;border-radius:13px;padding:11px 18px;background:linear-gradient(120deg,#c05de9,#7544cb);color:white;cursor:pointer}
+.secondary{background:#ffffff18}
+select{background:#382052;color:white;border:1px solid #ffffff30;padding:9px;border-radius:10px}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.task{display:flex;align-items:center;gap:10px;background:#ffffff0b;padding:12px;border-radius:13px;margin:8px 0}
+.task span{flex:1}
+.task input{width:20px;height:20px;accent-color:#d28aff}
+.task.done span{text-decoration:line-through;opacity:.5}
+.progress{height:8px;background:#ffffff20;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#ff90d8,#a57aff)}
+.reward{text-align:center;background:radial-gradient(circle at center,#8245a555,transparent 70%)}
+.reward-icon{font-size:65px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 15px #e6a3ff)}
+@keyframes float{50%{transform:translateY(-9px) rotate(5deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{text-align:center;background:#ffffff0b;padding:12px 4px;border-radius:14px}
+.stat b{font-size:22px;display:block}
+.stat small{color:#cbb9e8}
+.chart{height:130px;display:flex;align-items:end;gap:4px;border-bottom:1px solid #ffffff40;margin-top:12px}
+.bar{flex:1;background:linear-gradient(#f5a1df,#8753d7);border-radius:6px 6px 0 0;min-height:3px}
+.collection{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.prize{background:#ffffff0b;border:1px solid #ffffff16;border-radius:12px;text-align:center;padding:9px;font-size:23px;opacity:.35;filter:grayscale(1)}
+.prize.open{opacity:1;filter:none;box-shadow:0 0 15px #d38aff66}
+input[type=text]{background:#1e123a;border:1px solid #ffffff30;border-radius:10px;padding:10px;color:white;width:70%}
+.modal{display:none;position:fixed;inset:0;background:#080318dd;place-items:center;z-index:5}
+.modal.show{display:grid}
+.modal>div{background:#382052;border:1px solid #e6b5ff;border-radius:24px;padding:30px;text-align:center}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.timer{grid-row:span 1}}
+@media(max-width:600px){.app{padding:12px}.grid{grid-template-columns:1fr}.ring{width:230px;height:230px}.collection{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div><div class="logo">✦ Sahebeh</div><div class="subtitle">DREAM • STUDY • ACHIEVE</div></div>
+<div id="date"></div>
+</header>
+
+<div class="grid">
+<section class="card timer">
+<h2>🌙 زمان تمرکز</h2>
+<select id="subject">
+<option>🧬 زیست</option><option>⚛️ فیزیک</option><option>⚗️ شیمی</option><option>📐 ریاضی</option>
+</select>
+<div class="ring"><div><div class="clock" id="clock">۵۰:۰۰</div><small>FOCUS TIME</small></div></div>
+<div class="controls">
+<button onclick="start()">▶ شروع</button>
+<button class="secondary" onclick="pause()">Ⅱ توقف</button>
+<button class="secondary" onclick="reset()">↻</button>
+</div>
+<br>
+<select id="minutes" onchange="reset()">
+<option value="25">۲۵ دقیقه</option>
+<option value="50" selected>۵۰ دقیقه</option>
+<option value="60">۶۰ دقیقه</option>
+<option value="90">۹۰ دقیقه</option>
+<option value="120">۱۲۰ دقیقه</option>
+</select>
+</section>
+
+<section class="card">
+<h2>☑ برنامه امروز</h2>
+<div id="tasks"></div>
+<div class="progress"><div id="taskProgress"></div></div>
+<small id="taskCount"></small>
+<br><br>
+<input type="text" id="newTask" placeholder="هدف جدید...">
+<button onclick="addTask()">+</button>
+</section>
+
+<section class="card reward">
+<h2>🎁 جایزه امروز</h2>
+<div class="reward-icon" id="reward">🎀</div>
+<h3 id="rewardTitle">جایزه در انتظار توست</h3>
+<p class="subtitle">با تکمیل تمام اهداف روزانه جایزه را باز کن.</p>
+<button onclick="claim()">دریافت جایزه ✨</button>
+</section>
+
+<section class="card">
+<h2>📊 آمار مطالعه</h2>
+<div class="stats">
+<div class="stat"><b id="hours">۰</b><small>ساعت امروز</small></div>
+<div class="stat"><b id="sessions">۰</b><small>جلسه</small></div>
+<div class="stat"><b id="earned">۰</b><small>جایزه</small></div>
+</div>
+<h2 style="margin-top:20px">۲۴ ساعت روز</h2>
+<div class="chart" id="chart"></div>
+</section>
+
+<section class="card">
+<h2>♛ کلکسیون ۱۵۰ جایزه</h2>
+<div class="collection" id="collection"></div>
+</section>
+
+<section class="card">
+<h2>⭐ هدف روزانه</h2>
+<h1 id="goalText">۵ ساعت</h1>
+<div class="progress"><div id="goalProgress"></div></div>
+<button class="secondary" onclick="changeGoal()">تغییر هدف</button>
+<p class="subtitle">هر روز یک قدم به رؤیایت نزدیک‌تر شو.</p>
+</section>
+</div>
+</div>
+
+<div class="modal" id="modal">
+<div>
+<div id="modalIcon" style="font-size:75px"></div>
+<h2>آفرین! جایزه باز شد 💜</h2>
+<button onclick="document.getElementById('modal').classList.remove('show')">ادامه می‌دم</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const symbols=['⭐','🔮','🧪','👑','💎','🪐','🦋','🐱','🌸','🎀','🧸','🌙','🪄','🍓','🪷','🦢','🧁','🎧','🪴','🧿','🐬','🦄','🍒','🕯️','🎨','🪸','🐚','🌈','🪻','🪺'];
+const today=new Date().toLocaleDateString('en-CA');
+let saved=JSON.parse(localStorage.getItem('sahebeh')||'null');
+let data=saved||{date:today,tasks:[['زیست‌شناسی',false],['فیزیک',false],['شیمی',false],['ریاضی',false]],seconds:0,goal:5,earned:[],claimed:false,hours:{},sessions:0};
+if(data.date!==today){data.date=today;data.tasks=[['زیست‌شناسی',false],['فیزیک',false],['شیمی',false],['ریاضی',false]];data.claimed=false;data.rewardIndex=Math.floor(Math.random()*150);data.seconds=0;data.hours={};}
+if(data.rewardIndex===undefined)data.rewardIndex=Math.floor(Math.random()*150);
+function save(){localStorage.setItem('sahebeh',JSON.stringify(data));render()}
+$('date').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+let remaining=3000,interval=null,running=false;
+function clock(){ $('clock').textContent=fa(String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'))}
+function start(){if(running)return;running=true;interval=setInterval(()=>{remaining--;data.seconds++;let h=new Date().getHours();data.hours[h]=(data.hours[h]||0)+1;if(remaining<=0){pause();data.sessions++;remaining=Number($('minutes').value)*60;alert('جلسه تمرکز تمام شد! 🌟')}clock();save()},1000)}
+function pause(){clearInterval(interval);running=false}
+function reset(){pause();remaining=Number($('minutes').value)*60;clock()}
+function addTask(){let v=$('newTask').value.trim();if(!v)return;data.tasks.push([v,false]);$('newTask').value='';save()}
+function claim(){if(!data.tasks.length||!data.tasks.every(t=>t[1])){alert('ابتدا تمام هدف‌ها را تیک بزن 💜');return}if(data.claimed){alert('جایزه امروز را دریافت کردی!');return}data.claimed=true;let id=data.rewardIndex;if(!data.earned.includes(id))data.earned.push(id);$('modalIcon').textContent=symbols[id%symbols.length];$('modal').classList.add('show');save()}
+function changeGoal(){let n=prompt('هدف روزانه چند ساعت باشد؟',data.goal);if(n&&Number(n)>0){data.goal=Number(n);save()}}
+function render(){
+$('tasks').innerHTML='';
+data.tasks.forEach((t,i)=>{let l=document.createElement('label');l.className='task'+(t[1]?' done':'');let s=document.createElement('span');s.textContent='✦ '+t[0];let c=document.createElement('input');c.type='checkbox';c.checked=t[1];c.onchange=()=>{data.tasks[i][1]=c.checked;save()};l.append(s,c);$('tasks').append(l)});
+let done=data.tasks.filter(t=>t[1]).length;
+$('taskProgress').style.width=(data.tasks.length?done/data.tasks.length*100:0)+'%';
+$('taskCount').textContent=fa(done)+' از '+fa(data.tasks.length)+' هدف تکمیل شده';
+$('reward').textContent=symbols[data.rewardIndex%symbols.length];
+$('rewardTitle').textContent=data.claimed?'جایزه دریافت شد!':'جایزه در انتظار توست';
+$('hours').textContent=fa((data.seconds/3600).toFixed(1));
+$('sessions').textContent=fa(data.sessions);
+$('earned').textContent=fa(data.earned.length);
+$('goalText').textContent=fa(data.goal)+' ساعت';
+$('goalProgress').style.width=Math.min(100,data.seconds/(data.goal*3600)*100)+'%';
+$('collection').innerHTML='';
+for(let i=0;i<150;i++){let p=document.createElement('div');p.className='prize'+(data.earned.includes(i)?' open':'');p.textContent=symbols[i%symbols.length];$('collection').append(p)}
+$('chart').innerHTML='';
+for(let h=0;h<24;h++){let b=document.createElement('div');b.className='bar';b.style.height=Math.max(3,Math.min(100,(data.hours[h]||0)/60*100))+'%';b.title=fa(h)+':۰۰';$('chart').append(b)}
+}
+clock();render();
+</script>
+</body>
+</html>
